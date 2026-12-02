@@ -11,9 +11,11 @@ public interface ReminderRepository extends JpaRepository<Reminder, Long> {
 
     void deleteByChildId(Long childId);
 
-    // Reminders not notified yet, with: from < time <= to
+    List<Reminder> findAllByOrderByTimeAsc();
+
+    List<Reminder> findByChildIdOrderByTimeAsc(Long childId);
+
     List<Reminder> findByNotificationSentFalseAndTimeAfterAndTimeLessThanEqual(LocalDateTime from, LocalDateTime to);
 
-    // Missed occurrences: not notified yet, time already passed, and the reminder repeats (repeat != NONE)
     List<Reminder> findByNotificationSentFalseAndRepeatNotAndTimeLessThanEqual(RepeatPattern repeat, LocalDateTime now);
 }

@@ -5,9 +5,6 @@ import com.example.mamahelper.entity.Reminder;
 
 import java.time.LocalDateTime;
 
-/**
- * Only the reminder's id and title instead of the whole reminder (and its child).
- */
 public record NotificationResponse(
         Long id,
         String message,

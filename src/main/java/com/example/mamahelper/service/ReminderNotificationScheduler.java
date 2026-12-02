@@ -32,10 +32,8 @@ public class ReminderNotificationScheduler {
     public void checkReminders() {
         LocalDateTime now = LocalDateTime.now(clock);
 
-        // First move missed occurrences forward, so they can still be found as due below
         skipMissedOccurrences(now);
 
-        // The database returns only reminders that are not notified yet and due in the next MINUTES
         List<Reminder> dueReminders = reminderRepository
                 .findByNotificationSentFalseAndTimeAfterAndTimeLessThanEqual(now, now.plusMinutes(MINUTES));
 
@@ -44,10 +42,7 @@ public class ReminderNotificationScheduler {
         }
     }
 
-    /**
-     * A repeating reminder whose time passed without a notification (e.g. the server was down)
-     * is moved to its next occurrence without notifying: a late vitamin reminder is just noise.
-     */
+    // A late reminder is just noise, so missed occurrences are skipped silently
     private void skipMissedOccurrences(LocalDateTime now) {
         List<Reminder> missedReminders = reminderRepository
                 .findByNotificationSentFalseAndRepeatNotAndTimeLessThanEqual(RepeatPattern.NONE, now);
@@ -65,10 +60,6 @@ public class ReminderNotificationScheduler {
         reminderRepository.save(reminder);
     }
 
-    /**
-     * Rolls a repeating reminder forward. With no next occurrence (one-time, or past its end date)
-     * the reminder is finished: notificationSent stays true.
-     */
     private void rollForwardOrFinish(Reminder reminder, LocalDateTime after) {
         Optional<LocalDateTime> next = NextOccurrenceCalculator.nextOccurrenceAfter(reminder, after);
 

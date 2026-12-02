@@ -43,7 +43,7 @@ public class Reminder {
     @Enumerated(EnumType.STRING)
     private RepeatPattern repeat = RepeatPattern.NONE;
 
-    // EAGER: the scheduler reads the days outside a web request, where lazy loading would fail
+    // EAGER because the scheduler reads days outside a web request
     @ElementCollection(fetch = FetchType.EAGER)
     @Enumerated(EnumType.STRING)
     private Set<DayOfWeek> days = new HashSet<>();

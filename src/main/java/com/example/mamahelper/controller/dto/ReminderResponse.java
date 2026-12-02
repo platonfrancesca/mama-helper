@@ -8,10 +8,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
-/**
- * Same JSON shape as before (including the nested child), so the mobile app keeps working.
- * {@code time} is the next occurrence; repeat, days and endDate describe the repeat pattern.
- */
+// time is the next occurrence
 public record ReminderResponse(
         Long id,
         String title,
@@ -32,7 +29,6 @@ public record ReminderResponse(
                 reminder.isNotificationSent(),
                 reminder.getChild() == null ? null : ChildResponse.from(reminder.getChild()),
                 reminder.getRepeat(),
-                // sorted Monday to Sunday, so the app always gets the same order
                 reminder.getDays() == null ? List.of() : reminder.getDays().stream().sorted().toList(),
                 reminder.getEndDate());
     }

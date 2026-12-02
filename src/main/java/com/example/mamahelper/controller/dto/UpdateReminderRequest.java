@@ -42,7 +42,6 @@ public record UpdateReminderRequest(
         return reminder;
     }
 
-    // repeat is optional in the JSON, so the mobile app's existing requests keep working
     private RepeatPattern repeatOrNone() {
         return repeat == null ? RepeatPattern.NONE : repeat;
     }

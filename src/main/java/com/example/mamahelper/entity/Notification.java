@@ -34,10 +34,4 @@ public class Notification {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "reminder_id", nullable = false)
     private Reminder reminder;
-
-    @PrePersist
-    protected void onCreate() {
-        if (createdAt == null)
-            createdAt = LocalDateTime.now();
-    }
 }

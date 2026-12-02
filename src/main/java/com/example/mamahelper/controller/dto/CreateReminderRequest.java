@@ -30,7 +30,7 @@ public class CreateReminderRequest {
     @NotNull
     private Long childId;
 
-    // Optional: when missing, the reminder happens once (NONE), as before
+    // Optional: missing means NONE
     private RepeatPattern repeat;
 
     private Set<DayOfWeek> days;

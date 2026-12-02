@@ -37,8 +37,14 @@ public class ReminderService {
         return reminderRepository.save(reminder);
     }
 
-    public List<Reminder> getAllReminders() {
-        return reminderRepository.findAll();
+    public List<Reminder> getReminders(Long childId) {
+        if (childId == null) {
+            return reminderRepository.findAllByOrderByTimeAsc();
+        }
+        if (!childRepository.existsById(childId)) {
+            throw new ResourceNotFoundException("Child not found with id: " + childId);
+        }
+        return reminderRepository.findByChildIdOrderByTimeAsc(childId);
     }
 
     public Reminder getReminderById(Long id) {
@@ -52,7 +58,6 @@ public class ReminderService {
                     reminder.setTitle(updatedReminder.getTitle());
                     reminder.setDescription(updatedReminder.getDescription());
 
-                    // An edit always applies to the whole series (see ADR 0001)
                     boolean scheduleChanged = !reminder.getTime().equals(updatedReminder.getTime())
                             || reminder.getRepeat() != updatedReminder.getRepeat()
                             || !Objects.equals(reminder.getDays(), updatedReminder.getDays())
@@ -72,10 +77,7 @@ public class ReminderService {
                 .orElseThrow(() -> new ResourceNotFoundException("Reminder not found with id: " + id));
     }
 
-    /**
-     * A weekly reminder must land on one of its chosen days: Tuesday 19:00 with days [THURSDAY]
-     * becomes Thursday 19:00. A past time is fine: the scheduler skips missed occurrences.
-     */
+    // A weekly reminder must land on one of its chosen days
     private void moveToFirstOccurrence(Reminder reminder) {
         NextOccurrenceCalculator.firstOccurrenceFrom(reminder, reminder.getTime())
                 .ifPresent(reminder::setTime);
@@ -86,7 +88,6 @@ public class ReminderService {
         if (!reminderRepository.existsById(id)) {
             throw new ResourceNotFoundException("Reminder not found with id: " + id);
         }
-        // Notifications reference the reminder (foreign key), so they must be deleted first
         notificationRepository.deleteByReminderId(id);
         reminderRepository.deleteById(id);
     }

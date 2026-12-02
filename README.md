@@ -33,15 +33,13 @@ controller  →  service  →  repository  →  entity
 - **`GlobalExceptionHandler`** turns exceptions into proper HTTP responses: `400` for invalid input, `404` for missing resources.
 - A **`Clock`** is injected wherever time matters, so tests can freeze time.
 
-### How reminder notifications work
+### How reminders and notifications work
 
-`ReminderNotificationScheduler` runs every 60 seconds. For each reminder that is still in the future, has not been notified yet, 
-and is due within the next 10 minutes, it:
+Every minute, the backend checks for reminders due in the next 10 minutes and creates a notification for each one ("Reminder: Bath time is coming up!").
 
-1. marks the reminder as `notificationSent`, so it is never notified twice
-2. creates a `Notification` ("Reminder: Bath time is coming up!")
-
-If a reminder's time is changed, the flag is reset so the reminder will be notified again at its new time.
+- A one-time reminder is notified once, then it's finished.
+- A daily or weekly reminder moves on to its next time after each notification, until its end date.
+- If the server was down when a reminder was due, that time is skipped. No late notifications.
 
 ## Getting started
 
@@ -89,7 +87,8 @@ You can run them directly from IntelliJ IDEA or VS Code (with the REST Client ex
 | Method | URL | Description |
 |---|---|---|
 | `POST` | `/api/reminders` | Create a reminder for a child |
-| `GET` | `/api/reminders` | List all reminders |
+| `GET` | `/api/reminders` | List reminders, soonest first |
+| `GET` | `/api/reminders?childId=1` | Only one child's reminders |
 | `GET` | `/api/reminders/{id}` | Get a reminder by id |
 | `PUT` | `/api/reminders/{id}` | Update a reminder |
 | `DELETE` | `/api/reminders/{id}` | Delete a reminder |
@@ -107,12 +106,15 @@ You can run them directly from IntelliJ IDEA or VS Code (with the REST Client ex
 
 | Method | URL | Description |
 |---|---|---|
-| `GET` | `/api/notifications` | List all notifications |
+| `GET` | `/api/notifications` | List notifications, newest first |
+| `GET` | `/api/notifications?childId=1&read=false` | Only one child's, only unread (both filters optional) |
+| `GET` | `/api/notifications/unread-count?childId=1` | Number for the badge: `{ "count": 3 }` |
+| `PATCH` | `/api/notifications/read-all?childId=1` | Mark all as read (`childId` optional) |
 | `GET` | `/api/notifications/{id}` | Get a notification by id |
 | `PATCH` | `/api/notifications/{id}/read` | Mark a notification as read |
 | `DELETE` | `/api/notifications/{id}` | Delete a notification |
 
-Notifications are created automatically by the scheduler.
+Notifications are created automatically. An unknown `childId` returns `404`.
 
 ### Error responses
 

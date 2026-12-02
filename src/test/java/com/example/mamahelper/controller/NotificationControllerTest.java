@@ -27,7 +27,7 @@ class NotificationControllerTest {
 
     @Test
     void shouldReturnAllNotifications() throws Exception {
-        when(notificationService.getAllNotifications()).thenReturn(List.of(
+        when(notificationService.getNotifications(null, null)).thenReturn(List.of(
                 notification(1L, "Reminder: Bath time is coming up!", false),
                 notification(2L, "Reminder: Vitamins is coming up!", true)));
 
@@ -112,6 +112,42 @@ class NotificationControllerTest {
 
         mockMvc.perform(delete("/api/notifications/999"))
                 .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void shouldPassChildAndReadFiltersToService() throws Exception {
+        when(notificationService.getNotifications(1L, false))
+                .thenReturn(List.of(notification(1L, "Reminder: Bath time is coming up!", false)));
+
+        mockMvc.perform(get("/api/notifications").param("childId", "1").param("read", "false"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1));
+    }
+
+    @Test
+    void shouldReturnNotFoundWhenFilteringByMissingChild() throws Exception {
+        when(notificationService.getNotifications(999L, null))
+                .thenThrow(new ResourceNotFoundException("Child not found with id: 999"));
+
+        mockMvc.perform(get("/api/notifications").param("childId", "999"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void shouldReturnUnreadCount() throws Exception {
+        when(notificationService.countUnread(1L)).thenReturn(3L);
+
+        mockMvc.perform(get("/api/notifications/unread-count").param("childId", "1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.count").value(3));
+    }
+
+    @Test
+    void shouldMarkAllAsRead() throws Exception {
+        mockMvc.perform(patch("/api/notifications/read-all"))
+                .andExpect(status().isNoContent());
+
+        verify(notificationService).markAllAsRead(null);
     }
 
     private Notification notification(Long id, String message, boolean read) {

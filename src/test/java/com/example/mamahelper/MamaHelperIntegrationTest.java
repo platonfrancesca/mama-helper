@@ -123,7 +123,7 @@ class MamaHelperIntegrationTest {
 
         notificationService.createNotification(savedReminder);
 
-        List<Notification> notifications = notificationService.getAllNotifications();
+        List<Notification> notifications = notificationService.getNotifications(null, null);
 
         assertFalse(notifications.isEmpty());
     }

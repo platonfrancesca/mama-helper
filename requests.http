@@ -140,6 +140,12 @@ Content-Type: application/json
 ### Get all reminders
 GET http://localhost:8080/api/reminders
 
+### Get reminders of one child (soonest first)
+GET http://localhost:8080/api/reminders?childId=1
+
+### Get reminders of a missing child (expect 404)
+GET http://localhost:8080/api/reminders?childId=999
+
 ### Get reminder by ID
 GET http://localhost:8080/api/reminders/1
 
@@ -158,6 +164,21 @@ DELETE http://localhost:8080/api/reminders/1
 
 ### Get all notifications
 GET http://localhost:8080/api/notifications
+
+### Get unread notifications of one child (newest first)
+GET http://localhost:8080/api/notifications?childId=1&read=false
+
+### Get notifications of a missing child (expect 404)
+GET http://localhost:8080/api/notifications?childId=999
+
+### Count unread notifications (for the badge)
+GET http://localhost:8080/api/notifications/unread-count
+
+### Count unread notifications of one child
+GET http://localhost:8080/api/notifications/unread-count?childId=1
+
+### Mark all notifications of one child as read
+PATCH http://localhost:8080/api/notifications/read-all?childId=1
 
 ### Get notification by ID
 GET http://localhost:8080/api/notifications/1

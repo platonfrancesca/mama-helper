@@ -1,5 +1,6 @@
 package com.example.mamahelper.controller;
 
+import com.example.mamahelper.controller.dto.CountResponse;
 import com.example.mamahelper.controller.dto.NotificationResponse;
 import com.example.mamahelper.service.NotificationService;
 import org.springframework.http.ResponseEntity;
@@ -18,10 +19,23 @@ public class NotificationController {
     }
 
     @GetMapping
-    public List<NotificationResponse> getAllNotifications() {
-        return notificationService.getAllNotifications().stream()
+    public List<NotificationResponse> getNotifications(@RequestParam(required = false) Long childId,
+                                                       @RequestParam(required = false) Boolean read) {
+        return notificationService.getNotifications(childId, read).stream()
                 .map(NotificationResponse::from)
                 .toList();
+    }
+
+    @GetMapping("/unread-count")
+    public CountResponse countUnread(@RequestParam(required = false) Long childId) {
+        return new CountResponse(notificationService.countUnread(childId));
+    }
+
+    @PatchMapping("/read-all")
+    public ResponseEntity<Void> markAllAsRead(@RequestParam(required = false) Long childId) {
+        notificationService.markAllAsRead(childId);
+
+        return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/{id}")

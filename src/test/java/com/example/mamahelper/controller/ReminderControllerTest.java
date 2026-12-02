@@ -206,7 +206,7 @@ class ReminderControllerTest {
 
     @Test
     void shouldNotLeakInternalDetailsOnUnexpectedError() throws Exception {
-        when(reminderService.getAllReminders())
+        when(reminderService.getReminders(null))
                 .thenThrow(new RuntimeException("secret SQL: select * from reminder"));
 
         mockMvc.perform(get("/api/reminders"))
@@ -214,6 +214,29 @@ class ReminderControllerTest {
                 .andExpect(jsonPath("$.detail").value("An unexpected error occurred."))
                 .andExpect(content().string(org.hamcrest.Matchers.not(
                         org.hamcrest.Matchers.containsString("secret"))));
+    }
+
+    @Test
+    void shouldReturnRemindersOfOneChild() throws Exception {
+        Reminder reminder = new Reminder();
+        reminder.setId(1L);
+        reminder.setTitle("Vitamins");
+        reminder.setTime(LocalDateTime.of(2026, 12, 3, 8, 0));
+        when(reminderService.getReminders(1L)).thenReturn(java.util.List.of(reminder));
+
+        mockMvc.perform(get("/api/reminders").param("childId", "1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].title").value("Vitamins"));
+    }
+
+    @Test
+    void shouldReturnNotFoundWhenListingRemindersOfMissingChild() throws Exception {
+        when(reminderService.getReminders(999L))
+                .thenThrow(new ResourceNotFoundException("Child not found with id: 999"));
+
+        mockMvc.perform(get("/api/reminders").param("childId", "999"))
+                .andExpect(status().isNotFound());
     }
 
     @Test

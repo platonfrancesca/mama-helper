@@ -3,12 +3,15 @@ package com.example.mamahelper.service;
 import com.example.mamahelper.controller.exceptions.ResourceNotFoundException;
 import com.example.mamahelper.entity.Notification;
 import com.example.mamahelper.entity.Reminder;
+import com.example.mamahelper.repository.ChildRepository;
 import com.example.mamahelper.repository.NotificationRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 
+import java.time.Clock;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.Optional;
 
@@ -19,15 +22,21 @@ import static org.mockito.MockitoAnnotations.openMocks;
 
 class NotificationServiceTest {
 
+    private static final LocalDateTime NOW = LocalDateTime.of(2026, 12, 2, 9, 0);
+
     @Mock
     private NotificationRepository notificationRepository;
 
-    @InjectMocks
+    @Mock
+    private ChildRepository childRepository;
+
     private NotificationService notificationService;
 
     @BeforeEach
     void setUp() {
         openMocks(this);
+        Clock fixedClock = Clock.fixed(NOW.atZone(ZoneId.systemDefault()).toInstant(), ZoneId.systemDefault());
+        notificationService = new NotificationService(notificationRepository, childRepository, fixedClock);
     }
 
     @Test
@@ -43,30 +52,87 @@ class NotificationServiceTest {
         assertNotNull(notification);
         assertEquals("Reminder: Bath Time is coming up!", notification.getMessage());
         assertSame(reminder, notification.getReminder());
+        assertEquals(NOW, notification.getCreatedAt());
 
         verify(notificationRepository, times(1)).save(notification);
     }
 
     @Test
-    void shouldReturnAllNotifications() {
-        Notification notification1 = new Notification();
-        notification1.setMessage("Bath Time");
+    void shouldReturnAllNotificationsWhenNoFilterIsGiven() {
+        List<Notification> notifications = List.of(new Notification(), new Notification());
+        when(notificationRepository.findFiltered(null, null)).thenReturn(notifications);
 
-        Notification notification2 = new Notification();
-        notification2.setMessage("Give vitamins");
-
-        List<Notification> notifications = List.of(notification1, notification2);
-        when(notificationRepository.findAll()).thenReturn(notifications);
-
-        List<Notification> results = notificationService.getAllNotifications();
+        List<Notification> results = notificationService.getNotifications(null, null);
 
         assertEquals(2, results.size());
-        assertTrue(results.contains(notification1));
-        assertEquals("Bath Time", results.get(0).getMessage());
-        assertTrue(results.contains(notification2));
-        assertEquals("Give vitamins", results.get(1).getMessage());
+        verifyNoInteractions(childRepository);
+    }
 
-        verify(notificationRepository, times(1)).findAll();
+    @Test
+    void shouldReturnUnreadNotificationsOfOneChild() {
+        List<Notification> notifications = List.of(new Notification());
+        when(childRepository.existsById(1L)).thenReturn(true);
+        when(notificationRepository.findFiltered(1L, false)).thenReturn(notifications);
+
+        List<Notification> results = notificationService.getNotifications(1L, false);
+
+        assertEquals(notifications, results);
+    }
+
+    @Test
+    void shouldThrowWhenFilteringByMissingChild() {
+        when(childRepository.existsById(999L)).thenReturn(false);
+
+        assertThrows(ResourceNotFoundException.class,
+                () -> notificationService.getNotifications(999L, null));
+
+        verify(notificationRepository, never()).findFiltered(any(), any());
+    }
+
+    @Test
+    void shouldCountUnreadNotifications() {
+        when(notificationRepository.countUnread(null)).thenReturn(3L);
+
+        assertEquals(3L, notificationService.countUnread(null));
+    }
+
+    @Test
+    void shouldCountUnreadNotificationsOfOneChild() {
+        when(childRepository.existsById(1L)).thenReturn(true);
+        when(notificationRepository.countUnread(1L)).thenReturn(2L);
+
+        assertEquals(2L, notificationService.countUnread(1L));
+    }
+
+    @Test
+    void shouldThrowWhenCountingForMissingChild() {
+        when(childRepository.existsById(999L)).thenReturn(false);
+
+        assertThrows(ResourceNotFoundException.class, () -> notificationService.countUnread(999L));
+    }
+
+    @Test
+    void shouldMarkAllUnreadNotificationsOfOneChildAsRead() {
+        Notification first = new Notification();
+        Notification second = new Notification();
+        List<Notification> unread = List.of(first, second);
+        when(childRepository.existsById(1L)).thenReturn(true);
+        when(notificationRepository.findFiltered(1L, false)).thenReturn(unread);
+
+        notificationService.markAllAsRead(1L);
+
+        assertTrue(first.isRead());
+        assertTrue(second.isRead());
+        verify(notificationRepository).saveAll(unread);
+    }
+
+    @Test
+    void shouldThrowWhenMarkingAllAsReadForMissingChild() {
+        when(childRepository.existsById(999L)).thenReturn(false);
+
+        assertThrows(ResourceNotFoundException.class, () -> notificationService.markAllAsRead(999L));
+
+        verify(notificationRepository, never()).saveAll(any());
     }
 
     @Test

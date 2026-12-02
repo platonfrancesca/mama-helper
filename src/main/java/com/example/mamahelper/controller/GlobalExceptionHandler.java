@@ -19,13 +19,7 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 import java.util.Map;
 import java.util.TreeMap;
 
-/**
- * Every error is returned in the standard ProblemDetail format (RFC 9457):
- * {"type", "title", "status", "detail", "instance"} plus extra properties where useful.
- * <p>
- * Extending ResponseEntityExceptionHandler means Spring MVC's own errors
- * (unknown URL, wrong HTTP method, unsupported content type, ...) get the same format.
- */
+// Returns every error, including Spring's own, as a ProblemDetail
 @RestControllerAdvice
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
@@ -73,7 +67,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ProblemDetail handleUnexpectedException(Exception ex) {
-        // Log the real cause for us, but never send internal details to the client
+        // Log the cause, but never send internal details to the client
         log.error("Unexpected error", ex);
 
         return problem(HttpStatus.INTERNAL_SERVER_ERROR, "Internal server error", "An unexpected error occurred.");

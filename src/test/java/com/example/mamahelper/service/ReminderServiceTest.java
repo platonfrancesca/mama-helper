@@ -18,6 +18,7 @@ import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
@@ -212,5 +213,32 @@ class ReminderServiceTest {
 
         verify(notificationRepository, never()).deleteByReminderId(any());
         verify(reminderRepository, never()).deleteById(any());
+    }
+
+    @Test
+    void shouldReturnAllRemindersSoonestFirstWhenNoChildIsGiven() {
+        List<Reminder> reminders = List.of(new Reminder());
+        when(reminderRepository.findAllByOrderByTimeAsc()).thenReturn(reminders);
+
+        assertEquals(reminders, reminderService.getReminders(null));
+        verifyNoInteractions(childRepository);
+    }
+
+    @Test
+    void shouldReturnRemindersOfOneChild() {
+        List<Reminder> reminders = List.of(new Reminder());
+        when(childRepository.existsById(1L)).thenReturn(true);
+        when(reminderRepository.findByChildIdOrderByTimeAsc(1L)).thenReturn(reminders);
+
+        assertEquals(reminders, reminderService.getReminders(1L));
+    }
+
+    @Test
+    void shouldThrowWhenListingRemindersOfMissingChild() {
+        when(childRepository.existsById(999L)).thenReturn(false);
+
+        assertThrows(ResourceNotFoundException.class, () -> reminderService.getReminders(999L));
+
+        verify(reminderRepository, never()).findByChildIdOrderByTimeAsc(any());
     }
 }

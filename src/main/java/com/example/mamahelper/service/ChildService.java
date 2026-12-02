@@ -54,8 +54,7 @@ public class ChildService {
         if (!childRepository.existsById(id)) {
             throw new ResourceNotFoundException("Child not found with id: " + id);
         }
-        // Delete from the "bottom" up, because of the foreign keys:
-        // notifications -> reminders -> child
+        // Foreign keys: delete notifications, then reminders, then the child
         notificationRepository.deleteByReminderChildId(id);
         reminderRepository.deleteByChildId(id);
         childRepository.deleteById(id);

@@ -26,8 +26,8 @@ public class ReminderController {
     }
 
     @GetMapping
-    public List<ReminderResponse> getAllReminders() {
-        return reminderService.getAllReminders().stream()
+    public List<ReminderResponse> getReminders(@RequestParam(required = false) Long childId) {
+        return reminderService.getReminders(childId).stream()
                 .map(ReminderResponse::from)
                 .toList();
     }
