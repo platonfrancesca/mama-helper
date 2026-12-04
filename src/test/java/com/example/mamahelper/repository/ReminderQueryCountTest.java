@@ -37,6 +37,9 @@ class ReminderQueryCountTest {
     private ChildRepository childRepository;
 
     @Autowired
+    private ReminderCompletionRepository completionRepository;
+
+    @Autowired
     private EntityManager entityManager;
 
     private Statistics statistics;
@@ -101,6 +104,17 @@ class ReminderQueryCountTest {
 
         assertEquals(List.of("Swimming", "Vitamin D"), titles(reminders));
         assertEquals(1, statistics.getPrepareStatementCount());
+    }
+
+    @Test
+    void completedDatesForTheWholeListUseOneQuery() {
+        List<Reminder> reminders = reminderRepository.findAllByOrderByTimeAsc();
+        List<Long> ids = reminders.stream().map(Reminder::getId).toList();
+
+        completionRepository.findDates(ids, NOW.toLocalDate().minusDays(7), NOW.toLocalDate());
+
+        // Reminders + completions, not one query per reminder
+        assertEquals(2, statistics.getPrepareStatementCount());
     }
 
     // Reads the fields the API returns, as the JSON serializer would

@@ -1,5 +1,6 @@
 package com.example.mamahelper.controller;
 
+import com.example.mamahelper.controller.exceptions.InvalidRequestException;
 import com.example.mamahelper.controller.exceptions.ResourceNotFoundException;
 import com.example.mamahelper.entity.Child;
 import com.example.mamahelper.entity.Reminder;
@@ -17,6 +18,8 @@ import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import static org.mockito.ArgumentMatchers.any;
@@ -336,5 +339,73 @@ class ReminderControllerTest {
                 .andExpect(jsonPath("$.errors.endDateValid").value("must not be before the first occurrence"));
 
         verify(reminderService, never()).createReminder(any(), any());
+    }
+
+    @Test
+    void shouldIncludeCompletedDatesInTheReminderList() throws Exception {
+        Reminder vitamins = new Reminder();
+        vitamins.setId(1L);
+        vitamins.setTitle("Vitamin D");
+        vitamins.setTime(LocalDateTime.of(2030, 1, 2, 8, 0));
+        Reminder bath = new Reminder();
+        bath.setId(2L);
+        bath.setTitle("Bath time");
+        bath.setTime(LocalDateTime.of(2030, 1, 2, 19, 0));
+
+        when(reminderService.getReminders(null)).thenReturn(List.of(vitamins, bath));
+        when(reminderService.getRecentCompletedDates(List.of(vitamins, bath)))
+                .thenReturn(Map.of(1L, List.of(LocalDate.of(2030, 1, 1))));
+
+        mockMvc.perform(get("/api/reminders"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].completedDates[0]").value("2030-01-01"))
+                // Empty list, never null
+                .andExpect(jsonPath("$[1].completedDates").isEmpty());
+    }
+
+    @Test
+    void shouldReturnNoContentWhenMarkingDone() throws Exception {
+        mockMvc.perform(put("/api/reminders/1/completions/2030-01-01"))
+                .andExpect(status().isNoContent());
+
+        verify(reminderService).markDone(1L, LocalDate.of(2030, 1, 1));
+    }
+
+    @Test
+    void shouldReturnNoContentWhenUnmarkingDone() throws Exception {
+        mockMvc.perform(delete("/api/reminders/1/completions/2030-01-01"))
+                .andExpect(status().isNoContent());
+
+        verify(reminderService).unmarkDone(1L, LocalDate.of(2030, 1, 1));
+    }
+
+    @Test
+    void shouldReturnNotFoundWhenMarkingMissingReminderDone() throws Exception {
+        doThrow(new ResourceNotFoundException("Reminder not found with id: 999"))
+                .when(reminderService).markDone(999L, LocalDate.of(2030, 1, 1));
+
+        mockMvc.perform(put("/api/reminders/999/completions/2030-01-01"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.detail").value("Reminder not found with id: 999"));
+    }
+
+    @Test
+    void shouldReturnBadRequestWhenReminderDoesNotOccurOnDate() throws Exception {
+        doThrow(new InvalidRequestException("Reminder 1 doesn't occur on 2030-01-01"))
+                .when(reminderService).markDone(1L, LocalDate.of(2030, 1, 1));
+
+        mockMvc.perform(put("/api/reminders/1/completions/2030-01-01"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.title").value("Invalid request"))
+                .andExpect(jsonPath("$.detail").value("Reminder 1 doesn't occur on 2030-01-01"));
+    }
+
+    @Test
+    void shouldReturnBadRequestWhenDateIsNotADate() throws Exception {
+        mockMvc.perform(put("/api/reminders/1/completions/01.01.2030"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.title").value("Invalid parameter"));
+
+        verify(reminderService, never()).markDone(any(), any());
     }
 }

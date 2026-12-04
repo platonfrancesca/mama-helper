@@ -4,6 +4,7 @@ import com.example.mamahelper.controller.exceptions.ResourceNotFoundException;
 import com.example.mamahelper.entity.Child;
 import com.example.mamahelper.repository.ChildRepository;
 import com.example.mamahelper.repository.NotificationRepository;
+import com.example.mamahelper.repository.ReminderCompletionRepository;
 import com.example.mamahelper.repository.ReminderRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -29,6 +30,9 @@ class ChildServiceTest {
 
     @Mock
     private NotificationRepository notificationRepository;
+
+    @Mock
+    private ReminderCompletionRepository completionRepository;
 
     @InjectMocks
     private ChildService childService;
@@ -103,8 +107,9 @@ class ChildServiceTest {
 
         childService.deleteChild(childId);
 
-        InOrder inOrder = inOrder(notificationRepository, reminderRepository, childRepository);
+        InOrder inOrder = inOrder(notificationRepository, completionRepository, reminderRepository, childRepository);
         inOrder.verify(notificationRepository).deleteByReminderChildId(childId);
+        inOrder.verify(completionRepository).deleteByReminderChildId(childId);
         inOrder.verify(reminderRepository).deleteByChildId(childId);
         inOrder.verify(childRepository).deleteById(childId);
     }
@@ -117,6 +122,7 @@ class ChildServiceTest {
         assertThrows(ResourceNotFoundException.class, () -> childService.deleteChild(childId));
 
         verify(notificationRepository, never()).deleteByReminderChildId(any());
+        verify(completionRepository, never()).deleteByReminderChildId(any());
         verify(reminderRepository, never()).deleteByChildId(any());
         verify(childRepository, never()).deleteById(any());
     }

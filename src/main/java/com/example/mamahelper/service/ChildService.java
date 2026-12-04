@@ -4,6 +4,7 @@ import com.example.mamahelper.controller.exceptions.ResourceNotFoundException;
 import com.example.mamahelper.entity.Child;
 import com.example.mamahelper.repository.ChildRepository;
 import com.example.mamahelper.repository.NotificationRepository;
+import com.example.mamahelper.repository.ReminderCompletionRepository;
 import com.example.mamahelper.repository.ReminderRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,13 +17,16 @@ public class ChildService {
     private final ChildRepository childRepository;
     private final ReminderRepository reminderRepository;
     private final NotificationRepository notificationRepository;
+    private final ReminderCompletionRepository completionRepository;
 
     public ChildService(ChildRepository childRepository,
                         ReminderRepository reminderRepository,
-                        NotificationRepository notificationRepository) {
+                        NotificationRepository notificationRepository,
+                        ReminderCompletionRepository completionRepository) {
         this.childRepository = childRepository;
         this.reminderRepository = reminderRepository;
         this.notificationRepository = notificationRepository;
+        this.completionRepository = completionRepository;
     }
 
     public Child createChild(Child child) {
@@ -54,8 +58,9 @@ public class ChildService {
         if (!childRepository.existsById(id)) {
             throw new ResourceNotFoundException("Child not found with id: " + id);
         }
-        // Foreign keys: delete notifications, then reminders, then the child
+        // Delete rows that point to the child first
         notificationRepository.deleteByReminderChildId(id);
+        completionRepository.deleteByReminderChildId(id);
         reminderRepository.deleteByChildId(id);
         childRepository.deleteById(id);
     }

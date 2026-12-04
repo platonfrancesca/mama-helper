@@ -15,3 +15,5 @@
 **Finished reminder**: a reminder that has been notified and has no next occurrence: a one-time reminder after it fires, or a repeating one past its end date.
 
 **Unread notification**: a notification the parent hasn't marked as read yet. The badge on the app shows how many there are.
+
+**Completion**: one occurrence the parent marked as done, stored by date. Marking the same date again, or undoing a date that isn't done, changes nothing.

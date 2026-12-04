@@ -28,6 +28,16 @@ public final class NextOccurrenceCalculator {
         return Optional.empty(); // NONE, or WEEKLY with no days
     }
 
+    // One-time: only its own day. Repeating: its pattern's days up to the end date.
+    public static boolean occursOnDate(Reminder reminder, LocalDate day) {
+        boolean oneTime = reminder.getRepeat() == null || reminder.getRepeat() == RepeatPattern.NONE;
+        if (oneTime) {
+            return reminder.getTime().toLocalDate().equals(day);
+        }
+        return occursOn(reminder, day)
+                && (reminder.getEndDate() == null || !day.isAfter(reminder.getEndDate()));
+    }
+
     public static Optional<LocalDateTime> firstOccurrenceFrom(Reminder reminder, LocalDateTime start) {
         boolean oneTime = reminder.getRepeat() == null || reminder.getRepeat() == RepeatPattern.NONE;
         if (oneTime || occursOn(reminder, start.toLocalDate())) {

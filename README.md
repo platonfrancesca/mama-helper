@@ -92,6 +92,8 @@ You can run them directly from IntelliJ IDEA or VS Code (with the REST Client ex
 | `GET` | `/api/reminders/{id}` | Get a reminder by id |
 | `PUT` | `/api/reminders/{id}` | Update a reminder |
 | `DELETE` | `/api/reminders/{id}` | Delete a reminder |
+| `PUT` | `/api/reminders/{id}/completions/{date}` | Mark the occurrence on `date` (yyyy-MM-dd) as done |
+| `DELETE` | `/api/reminders/{id}/completions/{date}` | Undo it |
 
 ```json
 {
@@ -101,6 +103,8 @@ You can run them directly from IntelliJ IDEA or VS Code (with the REST Client ex
   "childId": 1
 }
 ```
+
+Responses also include `completedDates`: the days from the last week the reminder was marked as done. Marking and undoing are idempotent (both return 204); a future date, or one the reminder doesn't occur on, returns 400.
 
 ### Notifications – `/api/notifications`
 

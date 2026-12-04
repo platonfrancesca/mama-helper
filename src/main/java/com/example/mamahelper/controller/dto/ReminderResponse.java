@@ -18,9 +18,11 @@ public record ReminderResponse(
         ChildResponse child,
         RepeatPattern repeat,
         List<DayOfWeek> days,
-        LocalDate endDate
+        LocalDate endDate,
+        // Days marked as done, from 7 days ago to today
+        List<LocalDate> completedDates
 ) {
-    public static ReminderResponse from(Reminder reminder) {
+    public static ReminderResponse from(Reminder reminder, List<LocalDate> completedDates) {
         return new ReminderResponse(
                 reminder.getId(),
                 reminder.getTitle(),
@@ -30,6 +32,7 @@ public record ReminderResponse(
                 reminder.getChild() == null ? null : ChildResponse.from(reminder.getChild()),
                 reminder.getRepeat(),
                 reminder.getDays() == null ? List.of() : reminder.getDays().stream().sorted().toList(),
-                reminder.getEndDate());
+                reminder.getEndDate(),
+                completedDates);
     }
 }

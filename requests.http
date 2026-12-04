@@ -188,3 +188,17 @@ PATCH http://localhost:8080/api/notifications/1/read
 
 ### Delete notification by ID
 DELETE http://localhost:8080/api/notifications/1
+### Mark reminder 1 as done today (expect 204; run twice: still 204)
+PUT http://localhost:8080/api/reminders/1/completions/{{$localDatetime 'yyyy-MM-dd'}}
+
+### Undo: reminder 1 not done today (expect 204, also when it wasn't done)
+DELETE http://localhost:8080/api/reminders/1/completions/{{$localDatetime 'yyyy-MM-dd'}}
+
+### Mark done for a future date (expect 400)
+PUT http://localhost:8080/api/reminders/1/completions/2099-01-01
+
+### Mark done with a wrong date format (expect 400)
+PUT http://localhost:8080/api/reminders/1/completions/01.01.2030
+
+### Mark a missing reminder as done (expect 404)
+PUT http://localhost:8080/api/reminders/999/completions/2030-01-01
