@@ -36,13 +36,14 @@ class ReminderNotificationSchedulerTest {
     }
 
     @Test
-    void shouldQueryRemindersDueWithinTheNextTenMinutes() {
+    void shouldQueryRemindersFromOneMinuteAgoToTheLongestNotifyTime() {
         when(reminderRepository.findByNotificationSentFalseAndTimeAfterAndTimeLessThanEqual(any(), any()))
                 .thenReturn(List.of());
 
         reminderNotificationScheduler.checkReminders();
 
-        verify(reminderRepository).findByNotificationSentFalseAndTimeAfterAndTimeLessThanEqual(now, now.plusMinutes(10));
+        verify(reminderRepository).findByNotificationSentFalseAndTimeAfterAndTimeLessThanEqual(
+                now.minusMinutes(1), now.plusMinutes(60));
         verify(reminderRepository, never()).findAll();
     }
 
@@ -165,6 +166,53 @@ class ReminderNotificationSchedulerTest {
 
         verify(notificationService, never()).createNotification(any());
         assertTrue(medicine.isNotificationSent());
+    }
+
+    @Test
+    void shouldNotifyAnHourBeforeWhenChosen() {
+        Reminder doctor = reminder(1L, "Doctor", now.plusMinutes(45));
+        doctor.setNotifyMinutesBefore(60);
+        whenDueRemindersAre(List.of(doctor));
+
+        reminderNotificationScheduler.checkReminders();
+
+        verify(notificationService).createNotification(doctor);
+    }
+
+    @Test
+    void shouldWaitUntilTheReminderOwnNotifyTime() {
+        // In the query window (next hour), but only 10 minutes before was chosen
+        Reminder bath = reminder(1L, "Bath Time", now.plusMinutes(45));
+        whenDueRemindersAre(List.of(bath));
+
+        reminderNotificationScheduler.checkReminders();
+
+        verify(notificationService, never()).createNotification(any());
+        verify(reminderRepository, never()).save(any());
+        assertFalse(bath.isNotificationSent());
+    }
+
+    @Test
+    void shouldNotifyAtTimeReminderInTheRunJustAfterItsTime() {
+        // The scheduler isn't aligned to the minute: this run is 30 seconds late
+        Reminder vitamins = reminder(1L, "Vitamins", now.minusSeconds(30));
+        vitamins.setNotifyMinutesBefore(0);
+        whenDueRemindersAre(List.of(vitamins));
+
+        reminderNotificationScheduler.checkReminders();
+
+        verify(notificationService).createNotification(vitamins);
+    }
+
+    @Test
+    void shouldNotNotifyAtTimeReminderEarly() {
+        Reminder vitamins = reminder(1L, "Vitamins", now.plusMinutes(1));
+        vitamins.setNotifyMinutesBefore(0);
+        whenDueRemindersAre(List.of(vitamins));
+
+        reminderNotificationScheduler.checkReminders();
+
+        verify(notificationService, never()).createNotification(any());
     }
 
     private void whenDueRemindersAre(List<Reminder> reminders) {

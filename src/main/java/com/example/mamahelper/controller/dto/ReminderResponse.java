@@ -19,6 +19,7 @@ public record ReminderResponse(
         RepeatPattern repeat,
         List<DayOfWeek> days,
         LocalDate endDate,
+        int notifyMinutesBefore,
         // Days marked as done, from 7 days ago to today
         List<LocalDate> completedDates
 ) {
@@ -33,6 +34,7 @@ public record ReminderResponse(
                 reminder.getRepeat(),
                 reminder.getDays() == null ? List.of() : reminder.getDays().stream().sorted().toList(),
                 reminder.getEndDate(),
+                reminder.getNotifyMinutesBefore(),
                 completedDates);
     }
 }

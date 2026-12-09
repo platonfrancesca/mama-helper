@@ -37,6 +37,9 @@ public class CreateReminderRequest {
 
     private LocalDate endDate;
 
+    // Optional: missing means 10 minutes before
+    private Integer notifyMinutesBefore;
+
     @AssertTrue(message = "weekly reminders need at least one day, other reminders must have no days")
     public boolean isDaysMatchRepeat() {
         return RepeatRules.daysMatchRepeat(repeatOrNone(), days);
@@ -47,6 +50,11 @@ public class CreateReminderRequest {
         return RepeatRules.endDateNotBeforeTime(endDate, time);
     }
 
+    @AssertTrue(message = "must be one of 0, 5, 10, 15, 30 or 60 minutes")
+    public boolean isNotifyMinutesBeforeValid() {
+        return RepeatRules.notifyMinutesValid(notifyMinutesBefore);
+    }
+
     public Reminder toEntity() {
         Reminder reminder = new Reminder();
         reminder.setTitle(title);
@@ -55,6 +63,7 @@ public class CreateReminderRequest {
         reminder.setRepeat(repeatOrNone());
         reminder.setDays(days == null ? new HashSet<>() : new HashSet<>(days));
         reminder.setEndDate(endDate);
+        reminder.setNotifyMinutesBefore(RepeatRules.notifyMinutesOrDefault(notifyMinutesBefore));
         return reminder;
     }
 

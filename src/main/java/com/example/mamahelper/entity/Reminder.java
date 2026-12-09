@@ -7,6 +7,7 @@ import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.ColumnDefault;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
@@ -19,6 +20,9 @@ import java.util.Set;
 @AllArgsConstructor
 @Entity
 public class Reminder {
+
+    public static final int DEFAULT_NOTIFY_MINUTES_BEFORE = 10;
+    public static final Set<Integer> NOTIFY_MINUTES_OPTIONS = Set.of(0, 5, 10, 15, 30, 60);
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -49,6 +53,10 @@ public class Reminder {
     private Set<DayOfWeek> days = new HashSet<>();
 
     private LocalDate endDate;
+
+    @ColumnDefault("10")
+    @Column(nullable = false)
+    private int notifyMinutesBefore = DEFAULT_NOTIFY_MINUTES_BEFORE;
 
     public boolean isNotificationSent() {
         return notificationSent;

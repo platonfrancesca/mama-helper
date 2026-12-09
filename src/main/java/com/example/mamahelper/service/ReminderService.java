@@ -72,6 +72,7 @@ public class ReminderService {
                 .map(reminder -> {
                     reminder.setTitle(updatedReminder.getTitle());
                     reminder.setDescription(updatedReminder.getDescription());
+                    reminder.setNotifyMinutesBefore(updatedReminder.getNotifyMinutesBefore());
 
                     boolean scheduleChanged = !reminder.getTime().equals(updatedReminder.getTime())
                                               || reminder.getRepeat() != updatedReminder.getRepeat()

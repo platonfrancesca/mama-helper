@@ -60,7 +60,50 @@ class ReminderControllerTest {
                 .andExpect(jsonPath("$.notificationSent").value(false))
                 // the mobile app reads reminder.child.name, so the nested child must stay
                 .andExpect(jsonPath("$.child.id").value(1))
-                .andExpect(jsonPath("$.child.name").value("Maria"));
+                .andExpect(jsonPath("$.child.name").value("Maria"))
+                .andExpect(jsonPath("$.notifyMinutesBefore").value(10));
+    }
+
+    @Test
+    void shouldDefaultNotifyMinutesBeforeTo10WhenMissing() throws Exception {
+        when(reminderService.createReminder(any(Reminder.class), eq(1L)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        mockMvc.perform(post("/api/reminders")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"title": "Bath time", "time": "2026-12-01T19:00:00", "childId": 1}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.notifyMinutesBefore").value(10));
+    }
+
+    @Test
+    void shouldKeepChosenNotifyMinutesBefore() throws Exception {
+        when(reminderService.createReminder(any(Reminder.class), eq(1L)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        mockMvc.perform(post("/api/reminders")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"title": "Doctor", "time": "2026-12-01T09:00:00", "childId": 1, "notifyMinutesBefore": 60}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.notifyMinutesBefore").value(60));
+    }
+
+    @Test
+    void shouldReturnBadRequestWhenNotifyMinutesBeforeIsNotAnOption() throws Exception {
+        mockMvc.perform(post("/api/reminders")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"title": "Doctor", "time": "2026-12-01T09:00:00", "childId": 1, "notifyMinutesBefore": 7}
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.notifyMinutesBeforeValid")
+                        .value("must be one of 0, 5, 10, 15, 30 or 60 minutes"));
+
+        verify(reminderService, never()).createReminder(any(), any());
     }
 
     @Test
