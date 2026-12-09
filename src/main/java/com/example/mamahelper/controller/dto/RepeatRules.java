@@ -7,7 +7,6 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Set;
 
-// Checks shared by the create and update requests
 final class RepeatRules {
 
     private RepeatRules() {

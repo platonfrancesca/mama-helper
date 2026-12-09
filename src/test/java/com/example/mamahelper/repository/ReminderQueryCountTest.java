@@ -24,8 +24,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * Guards against the N+1 problem: loading a list of reminders must not run
  * an extra query per reminder (for its days) or per child.
  */
-@SpringBootTest
 @Transactional
+@SpringBootTest
 class ReminderQueryCountTest {
 
     private static final LocalDateTime NOW = LocalDateTime.of(2030, 1, 1, 10, 0);
@@ -54,7 +54,6 @@ class ReminderQueryCountTest {
         maria = childRepository.save(new Child(null, "Maria", LocalDate.of(2026, 1, 1)));
         Child luca = childRepository.save(new Child(null, "Luca", LocalDate.of(2024, 5, 17)));
 
-        // Several days on one reminder: a join could repeat it once per day
         save("Swimming", maria, NOW.plusMinutes(5), RepeatPattern.WEEKLY,
                 Set.of(DayOfWeek.MONDAY, DayOfWeek.WEDNESDAY, DayOfWeek.FRIDAY));
         save("Vitamin D", maria, NOW.plusMinutes(8), RepeatPattern.DAILY, Set.of());
@@ -117,7 +116,6 @@ class ReminderQueryCountTest {
         assertEquals(2, statistics.getPrepareStatementCount());
     }
 
-    // Reads the fields the API returns, as the JSON serializer would
     private void touchDaysAndChild(List<Reminder> reminders) {
         reminders.forEach(r -> {
             r.getDays().size();

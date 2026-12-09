@@ -12,9 +12,8 @@ public interface ReminderRepository extends JpaRepository<Reminder, Long> {
 
     void deleteByChildId(Long childId);
 
-    // The list queries join days and child into the same SQL query.
-    // Without this, Hibernate runs one extra query per reminder (N+1).
-
+    // The list queries join days and child into the same SQL query to avoid the N+1 problem.
+    // The @EntityGraph annotation tells Spring Data JPA to fetch the specified relationships eagerly.
     @EntityGraph(attributePaths = {"days", "child"})
     List<Reminder> findAllByOrderByTimeAsc();
 

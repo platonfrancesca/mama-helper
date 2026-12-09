@@ -21,7 +21,6 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 import java.util.Map;
 import java.util.TreeMap;
 
-// Returns every error, including Spring's own, as a ProblemDetail
 @RestControllerAdvice
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
@@ -50,7 +49,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                                                                   WebRequest request) {
         ProblemDetail problem = problem(HttpStatus.BAD_REQUEST, "Malformed request",
                 "Request body is invalid. Check the JSON format and field types " +
-                        "(dates as yyyy-MM-dd, date-times as yyyy-MM-ddTHH:mm:ss).");
+                "(dates as yyyy-MM-dd, date-times as yyyy-MM-ddTHH:mm:ss).");
 
         return ResponseEntity.badRequest().body(problem);
     }
@@ -81,7 +80,6 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ProblemDetail handleUnexpectedException(Exception ex) {
-        // Log the cause, but never send internal details to the client
         log.error("Unexpected error", ex);
 
         return problem(HttpStatus.INTERNAL_SERVER_ERROR, "Internal server error", "An unexpected error occurred.");

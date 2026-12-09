@@ -12,7 +12,6 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
 
     void deleteByReminderChildId(Long childId);
 
-    // A null parameter means "don't filter on it"
     @Query("""
             select n from Notification n
             where (:childId is null or n.reminder.child.id = :childId)

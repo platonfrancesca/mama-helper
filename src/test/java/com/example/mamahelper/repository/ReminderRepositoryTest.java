@@ -19,8 +19,8 @@ import static org.junit.jupiter.api.Assertions.*;
  * Tests the scheduler's query against the real (H2) database.
  * {@code @Transactional} rolls back the data after every test, so tests don't affect each other.
  */
-@SpringBootTest
 @Transactional
+@SpringBootTest
 class ReminderRepositoryTest {
 
     private static final LocalDateTime NOW = LocalDateTime.of(2030, 1, 1, 10, 0);

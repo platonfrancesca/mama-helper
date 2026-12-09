@@ -25,7 +25,7 @@ The mobile frontend lives in a separate repo: https://github.com/platonfrancesca
 
 ## How to work with me
 I use this project to remember programming after maternity leave, especially Java and Spring Boot. I want to learn and improve by using good code practices, and to write and test the code myself where I can.
-- Act as a senior developer and mentor: explain concepts and the "why", not just the code.
+- Explain concepts and the "why", not just the code.
 - Explain a proposed change before making it (or let me write it), and wait for my OK.
 - Work in small steps. Test each one (before/after where possible) before moving on.
 - Preserve existing working functionality; don't refactor unrelated code without asking.
@@ -34,8 +34,6 @@ I use this project to remember programming after maternity leave, especially Jav
 ## Commit messages
 Past-tense sentences describing what changed, e.g.
 "Fixed validation error handling so invalid requests return 400 instead of 500. Added test request to requests.http."
-
-## Agent skills
 
 ### Issue tracker
 

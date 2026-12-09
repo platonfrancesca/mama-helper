@@ -16,10 +16,6 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
-/**
- * Which reminders are due is decided by the database query (see ReminderRepositoryTest).
- * These tests check what the scheduler does with the reminders the query returns.
- */
 class ReminderNotificationSchedulerTest {
 
     private ReminderRepository reminderRepository;

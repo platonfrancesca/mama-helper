@@ -52,7 +52,6 @@ public class ReminderController {
         return ResponseEntity.noContent().build();
     }
 
-    // PUT: the URL names one resource, and repeating the call changes nothing
     @PutMapping("/{reminderId}/completions/{date}")
     public ResponseEntity<Void> markDone(@PathVariable Long reminderId,
                                          @PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {

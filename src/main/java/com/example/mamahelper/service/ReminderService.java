@@ -74,9 +74,9 @@ public class ReminderService {
                     reminder.setDescription(updatedReminder.getDescription());
 
                     boolean scheduleChanged = !reminder.getTime().equals(updatedReminder.getTime())
-                            || reminder.getRepeat() != updatedReminder.getRepeat()
-                            || !Objects.equals(reminder.getDays(), updatedReminder.getDays())
-                            || !Objects.equals(reminder.getEndDate(), updatedReminder.getEndDate());
+                                              || reminder.getRepeat() != updatedReminder.getRepeat()
+                                              || !Objects.equals(reminder.getDays(), updatedReminder.getDays())
+                                              || !Objects.equals(reminder.getEndDate(), updatedReminder.getEndDate());
 
                     if (scheduleChanged) {
                         reminder.setTime(updatedReminder.getTime());
@@ -92,7 +92,6 @@ public class ReminderService {
                 .orElseThrow(() -> new ResourceNotFoundException("Reminder not found with id: " + id));
     }
 
-    // A weekly reminder must land on one of its chosen days
     private void moveToFirstOccurrence(Reminder reminder) {
         NextOccurrenceCalculator.firstOccurrenceFrom(reminder, reminder.getTime())
                 .ifPresent(reminder::setTime);
@@ -110,7 +109,6 @@ public class ReminderService {
 
     static final int COMPLETED_DATES_DAYS = 7;
 
-    // Completed dates per reminder id, from COMPLETED_DATES_DAYS ago to today
     public Map<Long, List<LocalDate>> getRecentCompletedDates(List<Reminder> reminders) {
         if (reminders.isEmpty()) {
             return Map.of();
@@ -123,7 +121,6 @@ public class ReminderService {
                         Collectors.mapping(CompletionDate::date, Collectors.toList())));
     }
 
-    // Idempotent: marking a done day again changes nothing
     public void markDone(Long id, LocalDate date) {
         Reminder reminder = getReminderById(id);
 
@@ -139,7 +136,6 @@ public class ReminderService {
         completionRepository.save(new ReminderCompletion(null, reminder, date, LocalDateTime.now(clock)));
     }
 
-    // Idempotent: undoing a day that isn't done changes nothing
     @Transactional
     public void unmarkDone(Long id, LocalDate date) {
         getReminderById(id);

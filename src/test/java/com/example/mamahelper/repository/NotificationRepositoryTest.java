@@ -15,8 +15,8 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-@SpringBootTest
 @Transactional
+@SpringBootTest
 class NotificationRepositoryTest {
 
     private static final LocalDateTime NOW = LocalDateTime.of(2030, 1, 1, 10, 0);

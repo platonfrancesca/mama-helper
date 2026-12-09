@@ -13,7 +13,6 @@ public final class NextOccurrenceCalculator {
     private NextOccurrenceCalculator() {
     }
 
-    // Empty when the reminder doesn't repeat or is past its end date
     public static Optional<LocalDateTime> nextOccurrenceAfter(Reminder reminder, LocalDateTime after) {
         LocalTime timeOfDay = reminder.getTime().toLocalTime();
 
@@ -25,17 +24,16 @@ public final class NextOccurrenceCalculator {
                 return isOnOrBeforeEndDate(reminder, candidate) ? Optional.of(candidate) : Optional.empty();
             }
         }
-        return Optional.empty(); // NONE, or WEEKLY with no days
+        return Optional.empty();
     }
 
-    // One-time: only its own day. Repeating: its pattern's days up to the end date.
     public static boolean occursOnDate(Reminder reminder, LocalDate day) {
         boolean oneTime = reminder.getRepeat() == null || reminder.getRepeat() == RepeatPattern.NONE;
         if (oneTime) {
             return reminder.getTime().toLocalDate().equals(day);
         }
         return occursOn(reminder, day)
-                && (reminder.getEndDate() == null || !day.isAfter(reminder.getEndDate()));
+               && (reminder.getEndDate() == null || !day.isAfter(reminder.getEndDate()));
     }
 
     public static Optional<LocalDateTime> firstOccurrenceFrom(Reminder reminder, LocalDateTime start) {

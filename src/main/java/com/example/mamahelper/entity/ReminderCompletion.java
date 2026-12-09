@@ -8,7 +8,6 @@ import lombok.NoArgsConstructor;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
-// One occurrence marked as done (see ADR 0002)
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -28,7 +27,6 @@ public class ReminderCompletion {
     @JoinColumn(name = "reminder_id", nullable = false)
     private Reminder reminder;
 
-    // Day of the occurrence (completedAt is when it was ticked)
     @Column(nullable = false)
     private LocalDate date;
 

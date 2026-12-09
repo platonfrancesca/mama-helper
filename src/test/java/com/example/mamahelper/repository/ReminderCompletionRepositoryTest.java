@@ -16,8 +16,8 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-@SpringBootTest
 @Transactional
+@SpringBootTest
 class ReminderCompletionRepositoryTest {
 
     private static final LocalDate TODAY = LocalDate.of(2030, 1, 1);
